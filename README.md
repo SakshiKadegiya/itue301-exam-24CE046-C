@@ -70,8 +70,4 @@ The in-process event emitter also only reaches listeners in the instance that ha
 Use Redis for a shared cache and invalidation, and a durable shared queue such as BullMQ or RabbitMQ for notifications.
 Keeping cache and background jobs outside the API instances lets the instances stay stateless and interchangeable behind the load balancer.
 
-## Evidence still to capture for the PDF report
-
-The report should be named `24CE046_SetA_Report.pdf`. Capture the requested screenshots after setting up MongoDB and starting the app: parcel cards/filter, successful parcel booking, a validation or duplicate error, build chunk and Slow 3G network tab, cache MISS/HIT headers, request log before notification completion, and the saved Parcel in MongoDB Compass/Atlas. The timing table above must use your measured Postman values.
-=======
 # itue301-exam-24CE046-C
