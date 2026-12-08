@@ -73,3 +73,5 @@ Keeping cache and background jobs outside the API instances lets the instances s
 ## Evidence still to capture for the PDF report
 
 The report should be named `24CE046_SetA_Report.pdf`. Capture the requested screenshots after setting up MongoDB and starting the app: parcel cards/filter, successful parcel booking, a validation or duplicate error, build chunk and Slow 3G network tab, cache MISS/HIT headers, request log before notification completion, and the saved Parcel in MongoDB Compass/Atlas. The timing table above must use your measured Postman values.
+=======
+# itue301-exam-24CE046-C
