@@ -4,7 +4,10 @@ import { useAuth } from '../context/useAuth'
 function ProtectedRoute({ children, role }) {
   const { token, role: currentRole } = useAuth()
   if (!token) return <Navigate to="/" replace />
-  if (role && currentRole !== role) return <Navigate to="/my-parcels" replace />
+  if (role && currentRole !== role) {
+    const homeRoute = currentRole === 'agent' ? '/agent' : currentRole === 'admin' ? '/admin' : '/my-parcels'
+    return <Navigate to={homeRoute} replace />
+  }
   return children
 }
 

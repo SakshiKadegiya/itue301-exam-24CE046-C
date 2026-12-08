@@ -16,9 +16,8 @@ function MyParcelsPage() {
 
   useEffect(() => {
     let active = true
+    let refreshTimer
     async function loadParcels() {
-      setLoading(true)
-      setError('')
       try {
         const response = await fetch(`${API_URL}/api/v1/parcels/my`, {
           headers: { Authorization: `Bearer ${token}` },
@@ -30,15 +29,24 @@ function MyParcelsPage() {
         }
         const data = await response.json()
         if (!response.ok) throw new Error(data.message || 'Request failed')
-        if (active) setParcels(data.parcels)
+        if (active) {
+          setParcels(data.parcels)
+          setError('')
+        }
       } catch {
         if (active) setError('Unable to load your parcels. Please try again.')
       } finally {
-        if (active) setLoading(false)
+        if (active) {
+          setLoading(false)
+          refreshTimer = window.setTimeout(loadParcels, 10000)
+        }
       }
     }
     loadParcels()
-    return () => { active = false }
+    return () => {
+      active = false
+      window.clearTimeout(refreshTimer)
+    }
   }, [token, logout, navigate])
 
   async function cancelParcel(trackingId) {
@@ -69,7 +77,11 @@ function MyParcelsPage() {
   return (
     <section>
       <div className="section-heading">
-        <div><p className="eyebrow">Delivery history</p><h1>My parcels</h1></div>
+        <div>
+          <p className="eyebrow">Delivery history</p>
+          <h1>My parcels</h1>
+          <p className="muted">Tracking status refreshes automatically every 10 seconds.</p>
+        </div>
         <label className="filter-label">Filter by status
           <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
             <option>All</option>

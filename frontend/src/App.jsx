@@ -6,6 +6,7 @@ import ProtectedRoute from './components/ProtectedRoute'
 import LoginPage from './pages/LoginPage'
 import BookParcelPage from './pages/BookParcelPage'
 import MyParcelsPage from './pages/MyParcelsPage'
+import AdminPanel from './pages/AdminPanel'
 import './App.css'
 
 const AgentPanel = lazy(() => import('./pages/AgentPanel'))
@@ -18,8 +19,8 @@ function App() {
         <main className="page-shell">
           <Routes>
             <Route path="/" element={<LoginPage />} />
-            <Route path="/book" element={<ProtectedRoute><BookParcelPage /></ProtectedRoute>} />
-            <Route path="/my-parcels" element={<ProtectedRoute><MyParcelsPage /></ProtectedRoute>} />
+            <Route path="/book" element={<ProtectedRoute role="customer"><BookParcelPage /></ProtectedRoute>} />
+            <Route path="/my-parcels" element={<ProtectedRoute role="customer"><MyParcelsPage /></ProtectedRoute>} />
             <Route
               path="/agent"
               element={
@@ -30,6 +31,7 @@ function App() {
                 </ProtectedRoute>
               }
             />
+            <Route path="/admin" element={<ProtectedRoute role="admin"><AdminPanel /></ProtectedRoute>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>

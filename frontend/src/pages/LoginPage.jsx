@@ -5,14 +5,18 @@ import { useAuth } from '../context/useAuth'
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
 function LoginPage() {
-  const { token, login } = useAuth()
+  const { token, role, login } = useAuth()
   const navigate = useNavigate()
   const [isRegistering, setIsRegistering] = useState(false)
+  const [selectedRole, setSelectedRole] = useState('customer')
   const [form, setForm] = useState({ name: '', email: '', password: '', phone: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  if (token) return <Navigate to="/my-parcels" replace />
+  if (token) {
+    const homeRoute = role === 'agent' ? '/agent' : role === 'admin' ? '/admin' : '/my-parcels'
+    return <Navigate to={homeRoute} replace />
+  }
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -36,8 +40,18 @@ function LoginPage() {
       })
       const data = await response.json()
       if (!response.ok) throw new Error(data.message || 'Login failed')
+      const expectedRole = isRegistering ? 'customer' : selectedRole
+      if (data.customer.role !== expectedRole) {
+        const roleName = { customer: 'Customer', agent: 'Delivery Agent', admin: 'Admin' }[expectedRole]
+        throw new Error(`This account is not registered as ${roleName}. Choose the correct sign-in role.`)
+      }
       login(data.customer, data.token)
-      navigate(data.customer.role === 'agent' ? '/agent' : '/my-parcels')
+      const destinations = {
+        customer: '/my-parcels',
+        agent: '/agent',
+        admin: '/admin',
+      }
+      navigate(destinations[data.customer.role])
     } catch (requestError) {
       setError(requestError.message)
     } finally {
@@ -61,12 +75,26 @@ function LoginPage() {
         </>}
         <label>Email<input type="email" name="email" value={form.email} onChange={updateField} required /></label>
         <label>Password<input type="password" name="password" value={form.password} onChange={updateField} required minLength="6" /></label>
+        {!isRegistering && (
+          <label>Sign in as
+            <select value={selectedRole} onChange={(event) => setSelectedRole(event.target.value)}>
+              <option value="customer">Customer</option>
+              <option value="agent">Delivery Agent</option>
+              <option value="admin">Admin</option>
+            </select>
+          </label>
+        )}
+        {isRegistering && <p className="notice">New accounts are created as customers. Agent and admin roles must be assigned by an administrator.</p>}
         {error && <p className="error-message" role="alert">{error}</p>}
         <button className="button" type="submit" disabled={loading}>
           {loading ? 'Please wait…' : isRegistering ? 'Create account' : 'Log in'}
         </button>
       </form>
-      <button className="text-button" onClick={() => setIsRegistering(!isRegistering)}>
+      <button className="text-button" onClick={() => {
+        setIsRegistering(!isRegistering)
+        setSelectedRole('customer')
+        setError('')
+      }}>
         {isRegistering ? 'Already registered? Log in' : 'New customer? Create an account'}
       </button>
     </section>

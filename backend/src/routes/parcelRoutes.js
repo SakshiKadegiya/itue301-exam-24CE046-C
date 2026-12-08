@@ -45,6 +45,13 @@ router.post('/', authGuard, authorize('customer'), validateParcel, asyncHandler(
   return res.status(201).json({ success: true, parcel })
 }))
 
+router.get('/', authGuard, authorize('agent'), asyncHandler(async (req, res) => {
+  const parcels = await Parcel.find()
+    .sort({ createdAt: -1 })
+    .populate('originHubId', 'name city')
+  return res.json({ success: true, parcels })
+}))
+
 router.get('/my', authGuard, authorize('customer'), asyncHandler(async (req, res) => {
   const parcels = await Parcel.find({ customerId: req.user.id })
     .sort({ createdAt: -1 })
@@ -80,6 +87,7 @@ router.patch('/:id/status', authGuard, authorize('agent'), asyncHandler(async (r
 
   parcel.status = requestedStatus
   await parcel.save()
+  await parcel.populate('originHubId', 'name city')
   return res.json({ success: true, parcel })
 }))
 

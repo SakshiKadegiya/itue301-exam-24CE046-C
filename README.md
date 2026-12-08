@@ -11,13 +11,13 @@ A beginner-friendly React + Express + MongoDB app for booking parcels, tracking 
 
 1. Start MongoDB. For a local MongoDB install, use `mongodb://127.0.0.1:27017/swiftparcel`.
 2. Copy `.env.example` to `backend/.env`, then set `MONGO_URI`, `JWT_SECRET`, and `PORT`. Keep this private file out of Git.
-3. In `backend`, run `npm install`, then `npm run seed` to create three sample hubs.
+3. In `backend`, run `npm install`, then `npm run seed` to create 11 sample hubs.
 4. In `frontend`, copy `.env.example` to `.env` and run `npm install`.
 5. Start the API: open a terminal in `backend` and run `npm start` (or `node server.js`).
 6. Start the website: open another terminal in `frontend` and run `npm run dev`. Open the URL printed by Vite.
-7. Create a customer account from the login page. To make a delivery-agent account, create a customer first, then set its role directly in MongoDB: `db.Customer.updateOne({ email: "agent@example.com" }, { $set: { role: "agent" } })`.
+7. Create an account from the login page. Public sign-up always creates a customer account. To test the agent or admin sign-in options, create a customer first, then assign its role directly in MongoDB, for example: `db.Customer.updateOne({ email: "agent@example.com" }, { $set: { role: "agent" } })`. Use `"admin"` instead of `"agent"` for an admin test account. Do not let users choose a privileged role during public sign-up.
 
-The root `.env.example` contains backend settings; `frontend/.env.example` sets `VITE_API_URL`. The API creates the `Customer`, `Hub`, and `Parcel` collections.
+The root `.env.example` contains backend settings; `frontend/.env.example` sets `VITE_API_URL`. The API creates the `Customer`, `Hub`, and `Parcel` collections. Customer parcel statuses refresh automatically every 10 seconds. This is status-based tracking, not GPS tracking. The agent panel can advance parcel statuses; the admin panel currently confirms the admin role but does not include management tools.
 
 ## API
 
@@ -30,6 +30,7 @@ Base URL: `http://localhost:5000/api/v1`
 | GET | `/hubs` | Public; cached for 60 seconds |
 | PATCH | `/hubs/:id` | Agent |
 | POST | `/parcels` | Customer |
+| GET | `/parcels` | Agent |
 | GET | `/parcels/my` | Customer |
 | PATCH | `/parcels/:id/cancel` | Owner |
 | PATCH | `/parcels/:id/status` | Agent |
@@ -48,9 +49,9 @@ Build both versions with the same dependencies using `cd frontend; npm run build
 | Build | Main JavaScript bundle | AgentPanel chunk |
 | --- | ---: | ---: |
 | Before lazy loading | 268.13 kB | Included in main bundle |
-| After lazy loading | 269.77 kB | 0.34 kB |
+| After lazy loading | 271.83 kB | 2.55 kB |
 
-The final build output shows a separate JavaScript chunk for `AgentPanel`. This panel is very small, so the lazy-loader makes the main bundle 1.64 kB larger in this measurement; the separate 0.34 kB panel chunk is still downloaded only when `/agent` is opened. For the required evidence, capture the build output and the browser DevTools Network tab with Slow 3G enabled while opening `/agent`.
+The final build output shows a separate JavaScript chunk for `AgentPanel`, downloaded only when `/agent` is opened. For the required evidence, capture the build output and the browser DevTools Network tab with Slow 3G enabled while opening `/agent`.
 
 ## Hub cache response-time measurement
 
